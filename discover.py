@@ -12,7 +12,7 @@ UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/120.0 Safari/537.36")
 
 ACCOUNTS = [
-    {"name": "金角游戏", "biz": "", "query": "金角游戏"},
+    {"name": "金角游戏", "biz": "MzU2ODg0NzI5NQ==", "query": "金角游戏"},
     {"name": "王董的新游戏", "biz": "Mzg5MTcwMTI5Nw==", "query": "王董的新游戏"},
     {"name": "游戏吗喽说", "biz": "", "query": "游戏吗喽说"},
 ]
