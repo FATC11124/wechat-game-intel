@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """从元宝搜索(weixin_article tab)发现指定公众号的文章链接。
+完整保留 jumpUrl（含 chksm）——缺 chksm 的链接会被微信判定"环境异常"拦截。
 
 用法:
   python discover.py --query "王董的新游戏" --biz "Mzg5MTcwMTI5Nw==" --out links.json
@@ -18,6 +19,11 @@ ACCOUNTS = [
 ]
 
 
+def unescape_url(u):
+    """反转义元宝 JSON 里的 \u0026 为 &"""
+    return u.replace("\\u0026", "&")
+
+
 def discover(query, biz="", timeout=30):
     url = SO_URL + "?" + urllib.parse.urlencode({"tab": "weixin_article", "query": query})
     r = requests.get(url, headers={"User-Agent": UA}, timeout=timeout)
@@ -26,22 +32,23 @@ def discover(query, biz="", timeout=30):
     if "SourceVerifyCode" in html or ("验证码" in html and len(html) < 20000):
         return {"error": "captcha", "query": query, "articles": []}
 
-    # 元宝把结果嵌在双重转义 JSON; 提取 __biz/mid/idx/sn 四元组
-    items = re.findall(
-        r"__biz=([A-Za-z0-9=]+)(?:\\u0026|&|\\u0026)mid=(\d+)"
-        r"(?:\\u0026|&|\\u0026)idx=(\d+)(?:\\u0026|&|\\u0026)sn=([a-f0-9]+)",
-        html,
-    )
+    # 宽松提取完整 jumpUrl（含 chksm）。缺 chksm 会被微信判"环境异常"。
+    pat = re.compile(r'jumpUrl.{0,6}?(https?://mp\.weixin\.qq\.com/s\?[^\s]*?)(?:\\"|")')
     articles, seen = [], set()
-    for art_biz, mid, idx, sn in items:
+    for raw in pat.findall(html):
+        jump = unescape_url(raw)
+        m = re.search(r"__biz=([^&]+)", jump)
+        art_biz = m.group(1) if m else ""
         if biz and art_biz != biz:
             continue
-        jump = f"https://mp.weixin.qq.com/s?__biz={art_biz}&mid={mid}&idx={idx}&sn={sn}"
         if jump in seen:
             continue
         seen.add(jump)
-        articles.append({"title": "", "author": "", "date": "", "img": "",
-                         "url": jump, "biz": art_biz})
+        articles.append({
+            "title": "", "author": "", "date": "", "img": "",
+            "url": jump, "biz": art_biz,
+            "has_chksm": "chksm=" in jump,
+        })
     return {"error": "", "query": query, "biz": biz, "articles": articles}
 
 
@@ -57,7 +64,9 @@ def main():
         res = discover(acc["query"], acc.get("biz", ""))
         res["name"] = acc["name"]
         results.append(res)
-        sys.stderr.write(f"[{acc['name']}] {len(res['articles'])} 篇" + (" (验证码拦截)" if res["error"] == "captcha" else "") + "\n")
+        n_chk = sum(1 for a in res["articles"] if a.get("has_chksm"))
+        sys.stderr.write(f"[{acc['name']}] {len(res['articles'])} 篇 (含chksm {n_chk})"
+                         + (" [验证码拦截]" if res["error"] == "captcha" else "") + "\n")
         time.sleep(args.delay)
     out = json.dumps(results, ensure_ascii=False, indent=2)
     if args.out == "-":
