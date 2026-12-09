@@ -44,9 +44,20 @@ def fetch_article(url, timeout=30):
         dm = soup.select_one("#publish_time")
         if dm:
             date = dm.get_text(strip=True)
-    # 正文
+    # 正文：同时保存纯文本与原始 HTML（HTML 保留图文混排顺序）
     c = soup.select_one("#js_content")
     content = c.get_text("\n", strip=True) if c else ""
+    content_html = ""
+    if c:
+        # 把 data-src 转成 src，保证看板能直接显示图片
+        for im in c.select("img"):
+            ds = im.get("data-src")
+            if ds:
+                im["src"] = ds
+            im["loading"] = "lazy"
+            im["referrerpolicy"] = "no-referrer"
+            im.attrs.pop("data-src", None)
+        content_html = str(c)
     # 图片
     imgs = []
     if c:
@@ -56,7 +67,8 @@ def fetch_article(url, timeout=30):
                 imgs.append(u)
     if not title or not content:
         return None
-    return {"title": title, "date": date, "content": content, "imgs": imgs}
+    return {"title": title, "date": date, "content": content,
+            "content_html": content_html, "imgs": imgs}
 
 
 def main():

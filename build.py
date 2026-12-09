@@ -17,16 +17,18 @@ def esc(s):
 
 
 def render_article(a):
-    imgs = a.get("imgs", [])
-    if not imgs and a.get("img"):
-        imgs = [a["img"]]
-    img_html = "".join(
-        f'<img src="{esc(u)}" loading="lazy" referrerpolicy="no-referrer" alt="">'
-        for u in imgs if u
-    )
-    content = a.get("content", "")
-    # content 存的是纯文本正文，按行转 <p>
-    paras = "".join(f"<p>{esc(line)}</p>" for line in content.split("\n") if line.strip())
+    # 优先用原文 HTML（图文混排），否则降级为纯文本
+    body = a.get("content_html", "")
+    if not body:
+        paras = "".join(f"<p>{esc(line)}</p>" for line in a.get("content", "").split("\n") if line.strip())
+        imgs = a.get("imgs", [])
+        if not imgs and a.get("img"):
+            imgs = [a["img"]]
+        img_html = "".join(
+            f'<img src="{esc(u)}" loading="lazy" referrerpolicy="no-referrer" alt="">'
+            for u in imgs if u
+        )
+        body = img_html + paras
     fetched = "已抓取" if a.get("fetched") else "待抓取"
     badge_cls = "ok" if a.get("fetched") else "pending"
     return f"""<article class="card">
@@ -35,10 +37,10 @@ def render_article(a):
     <span class="badge {badge_cls}">{fetched}</span>
   </div>
   <h3>{esc(a.get('title',''))}</h3>
-  {f'<div class="cover">{img_html}</div>' if img_html else ''}
-  <div class="body">{paras}</div>
+  <div class="body">{body}</div>
   <a class="src" href="{esc(a.get('url',''))}" target="_blank" rel="noopener">阅读原文 →</a>
 </article>"""
+
 
 
 def main():
@@ -88,8 +90,8 @@ main{{max-width:1200px;margin:0 auto;padding:24px}}
 .badge.ok{{background:#dcfce7;color:#166534}}
 .badge.pending{{background:#fef3c7;color:#92400e}}
 .card h3{{font-size:15px;margin:10px 0;line-height:1.5}}
-.cover img{{width:100%;height:auto;border-radius:6px;margin-bottom:8px}}
-.body{{font-size:13px;color:#374151;max-height:360px;overflow:auto;white-space:normal}}
+.body{{font-size:13px;color:#374151;white-space:normal}}
+.body img{{max-width:100%;height:auto;border-radius:4px;margin:6px 0}}
 .body p{{margin:6px 0}}
 .src{{display:inline-block;margin-top:12px;font-size:13px;color:var(--accent);text-decoration:none}}
 .src:hover{{text-decoration:underline}}

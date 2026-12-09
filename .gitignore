@@ -1,2 +1,9 @@
 __pycache__/
 data/yb_raw.html
+data/yb_*.html
+data/kb_jin.html
+data/jj_col.html
+data/jj_links.json
+data/sample_content.html
+data/parse_*.py
+data/probe_*.py
