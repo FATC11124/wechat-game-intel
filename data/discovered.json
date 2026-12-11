@@ -6,16 +6,14 @@
     "name": "金角游戏"
   },
   {
-    "error": "",
+    "error": "captcha",
     "query": "王董的新游戏",
-    "biz": "Mzg5MTcwMTI5Nw==",
     "articles": [],
     "name": "王董的新游戏"
   },
   {
-    "error": "",
+    "error": "captcha",
     "query": "游戏吗喽说",
-    "biz": "",
     "articles": [],
     "name": "游戏吗喽说"
   }

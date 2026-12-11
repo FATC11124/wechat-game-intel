@@ -7,3 +7,4 @@ data/jj_links.json
 data/sample_content.html
 data/parse_*.py
 data/probe_*.py
+.workbuddy/
