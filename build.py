@@ -16,9 +16,26 @@ def esc(s):
     return html.escape(s or "", quote=True)
 
 
+def clean_wechat_html(s):
+    """清洗微信原文 HTML 的有害内联样式。
+
+    微信正文根节点常带 style="visibility:hidden; opacity:0"，靠站内 JS 才显示。
+    存档后没有那段 JS，正文会永久隐藏（看板卡片正文空白的根因）。
+    这里统一剥掉隐藏/固定高度等样式，让正文在离线看板正常可见。
+    """
+    if not s:
+        return s
+    import re as _re
+    s = _re.sub(r'(?:visibility\s*:\s*hidden|opacity\s*:\s*0(?:\.0+)?)\s*;?', '', s)
+    # 去掉 style 属性里残留的空值/多余分号
+    s = _re.sub(r'style="\s*"', '', s)
+    s = _re.sub(r'style="((?:\s*;)+)"', '', s)
+    return s
+
+
 def render_article(a):
     # 优先用原文 HTML（图文混排），否则降级为纯文本
-    body = a.get("content_html", "")
+    body = clean_wechat_html(a.get("content_html", ""))
     if not body:
         paras = "".join(f"<p>{esc(line)}</p>" for line in a.get("content", "").split("\n") if line.strip())
         imgs = a.get("imgs", [])
