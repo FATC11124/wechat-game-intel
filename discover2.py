@@ -41,6 +41,12 @@ def parse_date(time_text, today, title=""):
     m = re.search(r"(\d+)\s*天前", t)
     if m:
         return (today - datetime.timedelta(days=int(m.group(1)))).isoformat()
+    m = re.search(r"(\d+)\s*周前", t)
+    if m:
+        return (today - datetime.timedelta(weeks=int(m.group(1)))).isoformat()
+    m = re.search(r"(\d+)\s*月前", t)
+    if m:
+        return (today - datetime.timedelta(days=30 * int(m.group(1)))).isoformat()
     m = re.search(r"(\d{4})-(\d{1,2})-(\d{1,2})", t)
     if m:
         return f"{int(m.group(1)):04d}-{int(m.group(2)):02d}-{int(m.group(3)):02d}"
@@ -73,7 +79,7 @@ def discover_column(acc, timeout=25):
         img = img_el.get("src", "") if img_el else ""
         # 时间直接藏在条目文本里的 "N 小时前/昨天/N 天前"
         full_text = it.get_text(" ", strip=True)
-        tm = re.search(r"(\d+\s*(?:小时|分钟)前|昨天|\d+\s*天前|\d{4}-\d{1,2}-\d{1,2})", full_text)
+        tm = re.search(r"(\d+\s*(?:小时|分钟)前|昨天|\d+\s*天前|\d+\s*周前|\d+\s*月前|\d{4}-\d{1,2}-\d{1,2})", full_text)
         time_text = tm.group(1) if tm else ""
         head = it.select_one(".column-topic-author img")
         biz = ""
