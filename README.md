@@ -23,12 +23,13 @@
 - `discover.py` / `fetch.py` — 旧链路（元宝/搜狗发现 + 微信直连抓全文），因搜狗持续 captcha 已弃用
 - `build.py` — 用文章数据生成 index.html
 
-## 抓取链路（当前：②+③ 组合方案）
+## 抓取链路（当前：②+③ 组合方案，自动化已切换）
 
-背景：2026-12 起搜狗 `so.qq.com` 对发现请求持续 captcha 拦截，且微信原文链接必须带 `chksm` 才能直连读全文（缺 chksm 返回"环境异常"）。因此改为不依赖原文链接的组合方案：
+背景：2026-12 起搜狗 `so.qq.com` / 元宝对发现请求持续 captcha 拦截，且微信原文链接必须带 `chksm` 才能直连读全文（缺 chksm 返回"环境异常"）。因此改为不依赖原文链接的组合方案。**2026-12-22 已将每日 automation 的 prompt 从旧 `discover.py` 切换到本链路，结束了连续 12 天的空转。**
 
-1. **发现**（脚本，无风控）：`python discover2.py --days 3` 抓三个专栏页，解析出最近文章的标题 + 相对时间 + 封面 + biz，与 articles.json 按标题去重后写入 `data/fresh.json`。
-2. **取正文**（agent 在环）：agent 逐篇用 WebSearch 精确标题搜索取回正文全文，写入 `data/fetched2.json`。微信原文正文可通过搜索结果中的 WeChat 来源取得；取不到的用权威媒体（腾讯网/网易/搜狐）报道正文替代，并在看板标注来源。
+1. **发现**（脚本，无风控）：`python discover2.py --days 1` 抓三个专栏页，解析出当天文章的标题 + 相对时间 + 封面 + biz，与 articles.json 按标题去重。
+   - 空时间的条目（如「游戏吗喽说」）会从标题 `YYYYMMDD` 前缀还原真实日期，避免历史文章被误判为当天新文。
+2. **取正文**（agent 在环）：agent 逐篇用 WebSearch 精确标题搜索取回正文全文，写入 `data/fetched2.json`。微信原文正文通过搜索结果中的 WeChat 来源取得；取不到的用权威媒体（腾讯网/网易/搜狐）报道正文替代并标注来源。取不到的条目不写入，避免空壳卡片。
 3. **入库 + 构建**（脚本）：`python fetch2.py` 把正文合并进 `data/articles.json`，自动调用 `build.py` 重建 `index.html`。
 4. **发布**：git commit + push，GitHub Pages 自动更新。
 

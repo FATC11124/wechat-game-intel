@@ -26,8 +26,13 @@ ACCOUNTS = [
 ]
 
 
-def parse_date(time_text, today):
-    """把 '22 小时前'/'昨天'/'3 天前'/'2026-12-15' 转成 YYYY-MM-DD。"""
+def parse_date(time_text, today, title=""):
+    """把 '22 小时前'/'昨天'/'3 天前'/'2026-12-15' 转成 YYYY-MM-DD。
+
+    注意：部分专栏页（如「游戏吗喽说」）条目没有相对时间（time_text 为空），
+    若一律当作今天，会把标题带历史日期的老文章误判为当天新文。
+    因此空时间时优先从标题开头的 YYYYMMDD 提取真实日期。
+    """
     t = (time_text or "").strip()
     if re.search(r"\d+\s*分钟前|\d+\s*小时前|刚刚", t):
         return today.isoformat()
@@ -42,6 +47,10 @@ def parse_date(time_text, today):
     m = re.search(r"(\d{1,2})月(\d{1,2})日", t)
     if m:
         return f"{today.year}-{int(m.group(1)):02d}-{int(m.group(2)):02d}"
+    # 空时间：从标题 YYYYMMDD 前缀还原真实日期（如「20260601本周新游...」）
+    m = re.match(r"(\d{4})(\d{2})(\d{2})", title or "")
+    if m:
+        return f"{m.group(1)}-{m.group(2)}-{m.group(3)}"
     return today.isoformat()
 
 
@@ -76,7 +85,7 @@ def discover_column(acc, timeout=25):
             "title": title,
             "account": acc["name"],
             "biz": biz or acc["biz"],
-            "date": parse_date(time_text, today),
+            "date": parse_date(time_text, today, title),
             "time_text": time_text,
             "img": img,
             "column": acc["column"],
