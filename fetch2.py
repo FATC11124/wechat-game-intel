@@ -41,6 +41,21 @@ def main():
     with open(FETCHED, encoding="utf-8") as f:
         fetched = json.load(f)
 
+    # 从发现结果构建 title -> 封面图 映射，供新文章自动补图
+    img_map = {}
+    for fn in ("discovered2_today.json", "discovered2_live.json"):
+        p = os.path.join(BASE, "data", fn)
+        if not os.path.exists(p):
+            continue
+        try:
+            with open(p, encoding="utf-8") as f:
+                for x in json.load(f):
+                    u = x.get("img", "")
+                    if u and "qpic.cn" in u:
+                        img_map[norm(x.get("title"))] = u
+        except Exception:
+            pass
+
     arts = data["articles"]
     existing = {norm(a.get("title")) for a in arts}
     added, skipped = 0, 0
@@ -65,7 +80,7 @@ def main():
             "title": title,
             "author": it.get("account", ""),
             "date": it.get("date", date.today().isoformat()),
-            "img": it.get("img", ""),
+            "img": it.get("img") or img_map.get(norm(title), ""),
             "url": it.get("url", ""),
             "biz": it.get("biz", ""),
             "account": it.get("account", ""),

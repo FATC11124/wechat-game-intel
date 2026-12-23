@@ -48,11 +48,17 @@ def render_article(a):
         body = img_html + paras
     fetched = "已抓取" if a.get("fetched") else "待抓取"
     badge_cls = "ok" if a.get("fetched") else "pending"
+    cover = a.get("img", "")
+    cover_html = (
+        f'<img class="cover" src="{esc(cover)}" loading="lazy" referrerpolicy="no-referrer" alt="">'
+        if cover else ""
+    )
     return f"""<article class="card">
   <div class="card-head">
     <span class="date">{esc(a.get('date',''))}</span>
     <span class="badge {badge_cls}">{fetched}</span>
   </div>
+  {cover_html}
   <h3>{esc(a.get('title',''))}</h3>
   <div class="body">{body}</div>
   <a class="src" href="{esc(a.get('url',''))}" target="_blank" rel="noopener">阅读原文 →</a>
@@ -107,6 +113,7 @@ main{{max-width:1200px;margin:0 auto;padding:24px}}
 .badge.ok{{background:#dcfce7;color:#166534}}
 .badge.pending{{background:#fef3c7;color:#92400e}}
 .card h3{{font-size:15px;margin:10px 0;line-height:1.5}}
+.cover{{display:block;width:100%;height:160px;object-fit:cover;border-radius:6px;margin:10px 0 0;background:#f3f4f6}}
 .body{{font-size:13px;color:#374151;white-space:normal}}
 .body img{{max-width:100%;height:auto;border-radius:4px;margin:6px 0}}
 .body p{{margin:6px 0}}
