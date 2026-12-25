@@ -96,6 +96,9 @@ def main():
     with open(ARTICLES, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
     print(f"完成：新增 {added}，跳过 {skipped}，总计 {len(arts)} 篇")
+    if added:
+        # 新入库文章自动补正文配图（转载页/商店截图/游戏名检索，封面兜底）
+        subprocess.run([sys.executable, os.path.join(BASE, "backfill_body_imgs.py"), "--days", "3"])
     subprocess.run([sys.executable, os.path.join(BASE, "build.py")])
 
 

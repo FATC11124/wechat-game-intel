@@ -46,6 +46,17 @@ def render_article(a):
             for u in imgs if u
         )
         body = img_html + paras
+    # 纯文本入库的文章（content_html 无 <img>）：渲染回填的正文配图组
+    elif "<img" not in body.lower():
+        imgs = a.get("imgs") or ([a["img"]] if a.get("img") else [])
+        imgs = [u for u in imgs if u][:6]
+        if imgs:
+            gallery = "".join(
+                f'<a href="{esc(u)}" target="_blank" rel="noopener">'
+                f'<img src="{esc(u)}" loading="lazy" referrerpolicy="no-referrer" alt=""></a>'
+                for u in imgs
+            )
+            body = f'<div class="gallery">{gallery}</div>' + body
     fetched = "已抓取" if a.get("fetched") else "待抓取"
     badge_cls = "ok" if a.get("fetched") else "pending"
     cover = a.get("img", "")
@@ -116,6 +127,9 @@ main{{max-width:1200px;margin:0 auto;padding:24px}}
 .cover{{display:block;width:100%;height:160px;object-fit:cover;border-radius:6px;margin:10px 0 0;background:#f3f4f6}}
 .body{{font-size:13px;color:#374151;white-space:normal}}
 .body img{{max-width:100%;height:auto;border-radius:4px;margin:6px 0}}
+.gallery{{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:10px 0 12px}}
+.gallery a{{display:block;overflow:hidden;border-radius:4px;background:#f3f4f6}}
+.gallery img{{display:block;width:100%;height:150px;object-fit:cover;border-radius:4px;margin:0}}
 .body p{{margin:6px 0}}
 .src{{display:inline-block;margin-top:12px;font-size:13px;color:var(--accent);text-decoration:none}}
 .src:hover{{text-decoration:underline}}
