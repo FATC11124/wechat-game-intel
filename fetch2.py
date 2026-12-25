@@ -97,7 +97,9 @@ def main():
         json.dump(data, f, ensure_ascii=False, indent=2)
     print(f"完成：新增 {added}，跳过 {skipped}，总计 {len(arts)} 篇")
     if added:
-        # 新入库文章自动补正文配图（转载页/商店截图/游戏名检索，封面兜底）
+        # 优先从情报库找回微信原文 chksm 直链，恢复原文内完整图文（含图片顺序）
+        subprocess.run([sys.executable, os.path.join(BASE, "restore_original.py"), "--days", "3"])
+        # 仍未拿到原文图的条目，再用转载页/商店截图兜底
         subprocess.run([sys.executable, os.path.join(BASE, "backfill_body_imgs.py"), "--days", "3"])
     subprocess.run([sys.executable, os.path.join(BASE, "build.py")])
 

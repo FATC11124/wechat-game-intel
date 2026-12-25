@@ -48,7 +48,7 @@ def render_article(a):
         body = img_html + paras
     # 纯文本入库的文章（content_html 无 <img>）：渲染回填的正文配图组
     elif "<img" not in body.lower():
-        imgs = a.get("imgs") or ([a["img"]] if a.get("img") else [])
+        imgs = a.get("imgs") or []
         imgs = [u for u in imgs if u][:6]
         if imgs:
             gallery = "".join(

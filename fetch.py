@@ -63,7 +63,7 @@ def fetch_article(url, timeout=30):
     if c:
         for i in c.select("img"):
             u = i.get("data-src") or i.get("src")
-            if u and "mmbiz" in u and u not in imgs:
+            if u and "qpic.cn" in u and u not in imgs:
                 imgs.append(u)
     if not title or not content:
         return None
